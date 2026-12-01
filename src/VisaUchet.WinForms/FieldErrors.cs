@@ -14,6 +14,9 @@ internal sealed class FieldErrors
         };
     }
 
+    // Error text currently shown next to the control
+    public string ErrorOf(Control control) => _provider.GetError(control);
+
     public FieldErrors Map(string field, Control control)
     {
         _controls[field] = control;

@@ -11,6 +11,12 @@ internal sealed class InMemoryApplicationRepository : IApplicationRepository
 
     public List<StatusChange> Changes { get; } = [];
 
+    public int SequenceStart { get; set; }
+
+    public (DateTime ApplicationCutoff, DateOnly JournalCutoff)? PurgeArguments { get; private set; }
+
+    public RetentionResult PurgeResult { get; set; } = new(0, 0);
+
     public VisaApplication? FindByNumber(string number) => Applications.FirstOrDefault(a => a.Number == number);
 
     public IReadOnlyList<ApplicationSummary> Search(string text, int limit) => Applications
@@ -20,11 +26,11 @@ internal sealed class InMemoryApplicationRepository : IApplicationRepository
         .ToList();
 
     public Applicant? FindApplicant(string lastName, string firstName, DateOnly birthDate, string citizenship) =>
-        Applications.Select(a => a.Applicant).FirstOrDefault(p => p.IsSamePerson(lastName, firstName, birthDate, citizenship));
+        Applications.Select(a => a.Applicant).LastOrDefault(p => p.IsSamePerson(lastName, firstName, birthDate, citizenship));
 
     public int CountApplications(int applicantId) => Applications.Count(a => a.Applicant.Id == applicantId);
 
-    public int LastSequenceNumber(int year) => Applications.Count(a => a.RegistrationDate.Year == year);
+    public int LastSequenceNumber(int year) => SequenceStart + Applications.Count(a => a.RegistrationDate.Year == year);
 
     public void Add(VisaApplication application)
     {
@@ -56,12 +62,18 @@ internal sealed class InMemoryApplicationRepository : IApplicationRepository
         .Where(a => DateOnly.FromDateTime(a.RegistrationDate) >= from && DateOnly.FromDateTime(a.RegistrationDate) <= to)
         .ToList();
 
-    public RetentionResult PurgeExpired(DateTime applicationCutoff, DateOnly journalCutoff) => new(0, 0);
+    public RetentionResult PurgeExpired(DateTime applicationCutoff, DateOnly journalCutoff)
+    {
+        PurgeArguments = (applicationCutoff, journalCutoff);
+        return PurgeResult;
+    }
 }
 
 internal sealed class InMemoryEmployeeRepository : IEmployeeRepository
 {
     public List<Employee> Employees { get; } = [];
+
+    public int Updates { get; private set; }
 
     public Employee? FindByLogin(string login) => Employees.FirstOrDefault(e => e.Login == login);
 
@@ -69,6 +81,10 @@ internal sealed class InMemoryEmployeeRepository : IEmployeeRepository
 
     public void Add(Employee employee) => Employees.Add(employee);
 
-    // Objects are kept by reference, so changes are already stored
-    public void Update(Employee employee) => ArgumentNullException.ThrowIfNull(employee);
+    // Objects are kept by reference, so only the call is counted
+    public void Update(Employee employee)
+    {
+        ArgumentNullException.ThrowIfNull(employee);
+        Updates++;
+    }
 }

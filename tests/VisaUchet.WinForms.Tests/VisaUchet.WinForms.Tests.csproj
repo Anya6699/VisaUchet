@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests of the user interface layer: helpers, output forms and form logic without showing windows -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- xUnit and UI analyzers differ between versions; warnings must not block the tests -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VisaUchet.WinForms\VisaUchet.WinForms.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Test data and in-memory repositories are shared with the core tests -->
+    <Compile Include="..\VisaUchet.Tests\Support\*.cs" LinkBase="Support" />
+  </ItemGroup>
+</Project>

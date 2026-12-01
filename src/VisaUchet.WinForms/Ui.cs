@@ -8,14 +8,14 @@ internal static class Ui
     public static readonly Font BaseFont = new("Segoe UI", 9F);
     public static readonly Font HeaderFont = new("Segoe UI", 11F, FontStyle.Bold);
 
-    public static void Error(string message) =>
-        MessageBox.Show(message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+    // Way of showing messages; tests replace it so that no modal window is opened
+    public static IUserMessages Messages { get; set; } = new MessageBoxMessages();
 
-    public static void Info(string message) =>
-        MessageBox.Show(message, Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    public static void Error(string message) => Messages.Error(message);
 
-    public static bool Confirm(string message) =>
-        MessageBox.Show(message, Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+    public static void Info(string message) => Messages.Info(message);
+
+    public static bool Confirm(string message) => Messages.Confirm(message);
 
     // Logs the technical details and shows a short message without them
     public static void Fail(IAppLog log, string message, Exception exception)
@@ -123,4 +123,26 @@ internal static class Ui
         panel.Controls.AddRange(controls);
         return panel;
     }
+}
+
+// Messages shown to the user: errors, information and yes/no questions
+internal interface IUserMessages
+{
+    void Error(string message);
+
+    void Info(string message);
+
+    bool Confirm(string message);
+}
+
+internal sealed class MessageBoxMessages : IUserMessages
+{
+    public void Error(string message) =>
+        MessageBox.Show(message, Ui.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+    public void Info(string message) =>
+        MessageBox.Show(message, Ui.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    public bool Confirm(string message) =>
+        MessageBox.Show(message, Ui.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 }

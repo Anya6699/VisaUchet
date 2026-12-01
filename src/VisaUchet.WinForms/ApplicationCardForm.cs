@@ -24,6 +24,9 @@ internal sealed class ApplicationCardForm : OutputForm
         Load += (_, _) => Render();
     }
 
+    // The employee may open form Ф2 for this application (role and current status allow it)
+    public bool CanChangeStatus { get; private set; }
+
     public override void Render()
     {
         ApplicationCard? card = null;
@@ -37,7 +40,8 @@ internal sealed class ApplicationCardForm : OutputForm
         FillInfo();
         FillHistory(card.Application);
         _overdue.Visible = card.IsOverdue;
-        _changeStatus.Visible = _employee.CanOpen(FormCode.StatusChange) && card.AllowedStatuses.Count > 0;
+        CanChangeStatus = _employee.CanOpen(FormCode.StatusChange) && card.AllowedStatuses.Count > 0;
+        _changeStatus.Visible = CanChangeStatus;
         MarkRendered();
     }
 
