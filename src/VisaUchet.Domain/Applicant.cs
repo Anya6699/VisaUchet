@@ -34,6 +34,7 @@ public sealed class Applicant
 
     public void UpdatePassport(string number, DateOnly expiry)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(number);
         PassportNumber = number;
         PassportExpiry = expiry;
     }

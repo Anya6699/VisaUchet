@@ -37,6 +37,7 @@ public sealed class VisaApplication
     // Records the first history entry at registration
     public StatusHistory Register(string employeeLogin)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(employeeLogin);
         if (_history.Count > 0)
         {
             throw new DomainException("Заявка уже зарегистрирована.");
@@ -47,6 +48,7 @@ public sealed class VisaApplication
 
     public StatusHistory ChangeStatus(ApplicationStatus to, string employeeLogin, string? comment, DateTime at)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(employeeLogin);
         if (!CanMoveTo(to))
         {
             throw new DomainException($"Переход из статуса «{StatusNames.Of(Status)}» в «{StatusNames.Of(to)}» не допускается.");

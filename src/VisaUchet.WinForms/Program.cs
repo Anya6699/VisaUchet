@@ -29,7 +29,7 @@ internal static class Program
         {
             settings = AppSettings.Load(Path.Combine(AppContext.BaseDirectory, SettingsFile));
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             Ui.Error($"Ошибка настроек: {ex.Message}");
             return null;

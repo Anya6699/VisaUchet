@@ -57,9 +57,11 @@ public sealed class AuthService
 }
 
 // AUT-02: administrator creates and blocks accounts and assigns roles
-public sealed class UserAdminService
+public sealed partial class UserAdminService
 {
     public const int MinPasswordLength = 8;
+    public const int MaxLoginLength = 30;
+    private const int MinLoginLength = 3;
 
     private readonly IEmployeeRepository _employees;
     private readonly IAppLog _log;
@@ -74,35 +76,55 @@ public sealed class UserAdminService
 
     public void Create(string login, string fullName, Role role, string password)
     {
-        var result = new ValidationResult();
-        result.Require(!string.IsNullOrWhiteSpace(login), "Login", "Введите логин.");
-        result.Require(!string.IsNullOrWhiteSpace(fullName), "FullName", "Введите ФИО.");
-        result.Require(password?.Length >= MinPasswordLength, "Password", $"Пароль не короче {MinPasswordLength} символов.");
-        result.ThrowIfInvalid();
-        if (_employees.FindByLogin(login.Trim()) is not null)
+        var key = login?.Trim() ?? string.Empty;
+        CheckNewAccount(key, fullName, password);
+        if (_employees.FindByLogin(key) is not null)
         {
-            throw new DomainException($"Логин {login} уже занят.");
+            throw new DomainException($"Логин {key} уже занят.");
         }
 
         _employees.Add(new Employee
         {
-            Login = login.Trim(),
+            Login = key,
             FullName = fullName.Trim(),
             Role = role,
-            PasswordHash = PasswordHasher.Hash(password!),
+            PasswordHash = PasswordHasher.Hash(password),
         });
-        _log.Info($"Создана учётная запись {login.Trim()}");
+        _log.Info($"Создана учётная запись {key}");
     }
 
-    public void SetBlocked(string login, bool blocked) => Modify(login, e => e.IsBlocked = blocked);
+    private static void CheckNewAccount(string login, string? fullName, string? password)
+    {
+        var result = new ValidationResult();
+        result.Require(LoginPattern().IsMatch(login), "Login",
+            $"Логин: {MinLoginLength}–{MaxLoginLength} латинских букв, цифр, точек, дефисов или подчёркиваний.");
+        result.Require(!string.IsNullOrWhiteSpace(fullName), "FullName", "Введите ФИО.");
+        result.Require(password?.Length >= MinPasswordLength, "Password", $"Пароль не короче {MinPasswordLength} символов.");
+        result.ThrowIfInvalid();
+    }
+
+    // Unblocking also removes the temporary lockout after failed logins
+    public void SetBlocked(string login, bool blocked) => Modify(login, e =>
+    {
+        e.IsBlocked = blocked;
+        if (!blocked)
+        {
+            e.RegisterSuccessfulLogin();
+        }
+    });
 
     public void SetRole(string login, Role role) => Modify(login, e => e.Role = role);
 
     private void Modify(string login, Action<Employee> change)
     {
-        var employee = _employees.FindByLogin(login) ?? throw new DomainException($"Сотрудник {login} не найден.");
+        var key = login?.Trim() ?? string.Empty;
+        var employee = (key.Length == 0 ? null : _employees.FindByLogin(key))
+            ?? throw new DomainException($"Сотрудник «{key}» не найден.");
         change(employee);
         _employees.Update(employee);
-        _log.Info($"Изменена учётная запись {login}");
+        _log.Info($"Изменена учётная запись {key}");
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[A-Za-z0-9._-]{3,30}$")]
+    private static partial System.Text.RegularExpressions.Regex LoginPattern();
 }

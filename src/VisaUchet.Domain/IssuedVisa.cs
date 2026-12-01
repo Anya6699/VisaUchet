@@ -31,9 +31,15 @@ public sealed class IssuedVisa
     // JRN-03: the record is kept and marked as cancelled
     public void Cancel(string reason, DateOnly date)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
         if (State == VisaState.Cancelled)
         {
             throw new DomainException($"Виза {VisaNumber} уже аннулирована.");
+        }
+
+        if (date < IssueDate)
+        {
+            throw new DomainException($"Дата аннулирования не может быть раньше даты выдачи {IssueDate:dd.MM.yyyy}.");
         }
 
         State = VisaState.Cancelled;

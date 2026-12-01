@@ -57,8 +57,7 @@ public sealed class AppSettings
             throw new FileNotFoundException($"Не найден файл настроек {path}.", path);
         }
 
-        var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path))
-            ?? throw new InvalidDataException("Файл настроек пуст.");
+        var settings = Parse(File.ReadAllText(path)) ?? throw new InvalidDataException("Файл настроек пуст.");
         if (string.IsNullOrWhiteSpace(settings.ConnectionString))
         {
             throw new InvalidDataException("В appsettings.json не задана строка подключения ConnectionString.");
@@ -70,5 +69,17 @@ public sealed class AppSettings
         }
 
         return settings;
+    }
+
+    private static AppSettings? Parse(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<AppSettings>(json);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"Файл настроек повреждён: {ex.Message}", ex);
+        }
     }
 }
