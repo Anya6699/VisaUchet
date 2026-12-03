@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\VisaUchet.Application\VisaUchet.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VisaUchet.Infrastructure.Tests" />
+  </ItemGroup>
 </Project>

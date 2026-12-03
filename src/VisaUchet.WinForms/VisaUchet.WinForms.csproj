@@ -17,6 +17,9 @@
     <ProjectReference Include="..\VisaUchet.Infrastructure\VisaUchet.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="VisaUchet.WinForms.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

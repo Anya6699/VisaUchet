@@ -29,8 +29,18 @@ public static class StatusNames
 
     public static string Code(ApplicationStatus status) => Statuses[status].Code;
 
-    public static ApplicationStatus Parse(string code) =>
-        Statuses.First(p => p.Value.Code == code).Key;
+    public static ApplicationStatus Parse(string code)
+    {
+        foreach (var (status, value) in Statuses)
+        {
+            if (value.Code == code)
+            {
+                return status;
+            }
+        }
+
+        throw new ArgumentException($"Неизвестный код статуса «{code}».", nameof(code));
+    }
 
     public static string Of(Role role) => RoleNames[role];
 

@@ -5,6 +5,9 @@ namespace VisaUchet.Infrastructure;
 // Mapping of enumerations to storage codes used in the database CHECK constraints
 internal static class Codes
 {
+    private const string ValidState = "VALID";
+    private const string CancelledState = "CANCELLED";
+
     private static readonly IReadOnlyDictionary<Role, string> RoleCodes = new Dictionary<Role, string>
     {
         [Role.Operator] = "OPERATOR",
@@ -19,7 +22,8 @@ internal static class Codes
 
     public static string Of(Role role) => RoleCodes[role];
 
-    public static Role ToRole(string code) => RoleCodes.First(p => p.Value == code.Trim()).Key;
+    public static Role ToRole(string code) =>
+        RoleCodes.Where(p => p.Value == code.Trim()).Select(p => (Role?)p.Key).FirstOrDefault() ?? throw Unknown("роли", code);
 
     public static string Of(Multiplicity value) => value.ToString().ToUpperInvariant();
 
@@ -33,7 +37,16 @@ internal static class Codes
 
     public static Sex ToSex(string code) => Enum.Parse<Sex>(code.Trim());
 
-    public static string Of(VisaState value) => value == VisaState.Valid ? "VALID" : "CANCELLED";
+    public static string Of(VisaState value) => value == VisaState.Valid ? ValidState : CancelledState;
 
-    public static VisaState ToState(string code) => code.Trim() == "VALID" ? VisaState.Valid : VisaState.Cancelled;
+    public static VisaState ToState(string code) => code.Trim() switch
+    {
+        ValidState => VisaState.Valid,
+        CancelledState => VisaState.Cancelled,
+        _ => throw Unknown("состояния визы", code),
+    };
+
+    // A value that does not satisfy the CHECK constraints means damaged data, not a user error
+    private static ArgumentException Unknown(string what, string code) =>
+        new($"Неизвестный код {what} «{code.Trim()}» в базе данных.", nameof(code));
 }

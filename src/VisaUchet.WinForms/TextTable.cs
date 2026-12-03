@@ -7,6 +7,16 @@ internal static class TextTable
 
     public static IEnumerable<string> Format(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows)
     {
+        if (rows.Any(r => r.Count != headers.Count))
+        {
+            throw new ArgumentException("Число ячеек строки не совпадает с числом заголовков.", nameof(rows));
+        }
+
+        return Lines(headers, rows);
+    }
+
+    private static IEnumerable<string> Lines(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows)
+    {
         var widths = headers.Select((h, i) => Math.Max(h.Length, rows.Count == 0 ? 0 : rows.Max(r => r[i].Length))).ToList();
         yield return Line(headers, widths);
         yield return string.Join(Gap, widths.Select(w => new string('-', w)));

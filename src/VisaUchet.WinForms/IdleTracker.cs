@@ -44,7 +44,8 @@ internal sealed class IdleTracker : IMessageFilter, IDisposable
         System.Windows.Forms.Application.RemoveMessageFilter(this);
     }
 
-    private void Check()
+    // Called by the timer; raises TimedOut when the idle limit is reached
+    internal void Check()
     {
         if (_clock.Now - _lastActivity >= _limit)
         {
