@@ -25,16 +25,16 @@
 
 ## Установка
 
-1. Установить .NET 8 SDK и SQL Server 2022 Express (экземпляр `SQLEXPRESS`) с утилитой `sqlcmd`.
+1. Установить .NET 8 SDK (или Visual Studio 2022) и SQL Server LocalDB (`(localdb)\MSSQLLocalDB`, ставится вместе с Visual Studio) с утилитой `sqlcmd`.
 2. Создать базу данных и заполнить демонстрационными данными:
 
    ```
    cd database
-   sqlcmd -S .\SQLEXPRESS -E -f 65001 -i 01_create_schema.sql
-   sqlcmd -S .\SQLEXPRESS -E -f 65001 -i 02_seed.sql
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -f 65001 -i 01_create_schema.sql
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -f 65001 -i 02_seed.sql
    ```
 
-3. При другом имени сервера изменить строку подключения в `src/VisaUchet.WinForms/appsettings.json`.
+3. Для SQL Server Express (`.\SQLEXPRESS`) или другого сервера изменить строку подключения в `src/VisaUchet.WinForms/appsettings.json`.
 4. Собрать и запустить:
 
    ```
