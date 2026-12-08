@@ -17,12 +17,6 @@ internal static class RepositoryRows
     private static readonly string[] HistoryColumns =
         ["History_Id", "Application_Number", "Old_Status", "New_Status", "Changed_At", "Employee_Login", "Comment"];
 
-    private static readonly string[] VisaColumns =
-    [
-        "Visa_Number", "Application_Number", "Issue_Date", "Holder_Name", "Holder_Citizenship", "Visa_Type", "Category",
-        "Multiplicity", "Valid_From", "Valid_To", "Stay_Days", "Fee", "Currency", "State", "Cancel_Date", "Cancel_Reason", "Issued_By",
-    ];
-
     public static DataTable Applications(params string[] numbers) => FakeDb.Table(ApplicationColumns, numbers.Select(n => new object?[]
     {
         n + "  ", Registered, "C", "турызм", "SINGLE", new DateTime(2026, 12, 1), new DateTime(2026, 12, 14), 14, true,
@@ -34,12 +28,6 @@ internal static class RepositoryRows
         {
             r.Id, number, r.Old, r.New, Registered.AddHours(r.Hour), "consul", r.Old is null ? null : "Комментарий",
         }).ToArray());
-
-    public static DataTable Visa(string state = "VALID", DateTime? cancelDate = null, string? reason = null, string? application = "VZ-2026-000001") =>
-        FakeDb.Table(VisaColumns, [
-            "BLR0000101", application, new DateTime(2026, 11, 20), "SMITH JOHN", "GBR", "C", "турызм", "DOUBLE",
-            new DateTime(2026, 12, 1), new DateTime(2026, 12, 10), 10, 60.00m, "EUR", state, cancelDate, reason, "consul",
-        ]);
 
     public static DataTable Empty() => FakeDb.Table(["X"]);
 }
