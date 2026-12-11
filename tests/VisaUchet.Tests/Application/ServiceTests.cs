@@ -5,10 +5,11 @@ namespace VisaUchet.Tests.Application;
 public class ApplicationServiceTests
 {
     private readonly InMemoryApplicationRepository _repository = new();
+    private readonly FixedClock _clock = new();
     private readonly ApplicationService _service;
 
     public ApplicationServiceTests() =>
-        _service = new ApplicationService(_repository, StatusRules.Default, new ControlDateCalculator([]), new FixedClock(), new MemoryLog());
+        _service = new ApplicationService(_repository, StatusRules.Default, new ControlDateCalculator([]), _clock, new MemoryLog());
 
     [Fact]
     public void Register_ValidInput_AssignsNumberAndControlDate()
@@ -42,6 +43,29 @@ public class ApplicationServiceTests
         _service.IssueVisa(InReview(), TestData.Visa(_repository.Applications[0].Requested), TestData.Consul, null);
 
         Assert.Throws<DomainException>(() => _service.IssueVisa(InReview(), TestData.Visa(_repository.Applications[1].Requested), TestData.Consul, null));
+    }
+
+    [Fact]
+    public void ChangeStatus_CancelVisa_MarksJournalRecordCancelled()
+    {
+        var number = InReview();
+        _service.IssueVisa(number, TestData.Visa(_repository.Applications[0].Requested), TestData.Consul, null);
+
+        _service.ChangeStatus(new StatusChangeRequest(number, ApplicationStatus.Cancelled, "Подложные документы", null), TestData.Consul);
+
+        Assert.Equal(VisaState.Cancelled, _repository.Visas[0].State);
+    }
+
+    [Fact]
+    public void GetCard_AfterControlDate_IsOverdue()
+    {
+        var number = InReview();
+        _clock.Now = FixedClock.Monday.AddDays(30);
+
+        var card = _service.GetCard(number);
+
+        Assert.True(card.IsOverdue);
+        Assert.Equal(number, card.Application.Number);
     }
 
     private string InReview()

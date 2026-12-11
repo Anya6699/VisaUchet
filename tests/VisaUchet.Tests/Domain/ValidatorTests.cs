@@ -15,6 +15,14 @@ public class RegistrationValidatorTests
     }
 
     [Fact]
+    public void Validate_UnknownCountryCode_ReturnsError()
+    {
+        var result = RegistrationValidator.Validate(TestData.Input() with { Citizenship = "ZZZ" }, TestData.Today);
+
+        Assert.Contains(result.Errors, e => e.Field == Fields.Citizenship);
+    }
+
+    [Fact]
     public void Validate_ShortTermVisaLongerThan90Days_ReturnsError()
     {
         var result = RegistrationValidator.Validate(TestData.Input(VisaType.C, periodDays: 91), TestData.Today);
